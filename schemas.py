@@ -1,5 +1,5 @@
 from pydantic import BaseModel, EmailStr
-from typing import Optional
+from typing import Optional , Literal
 from datetime import datetime, date
 
 # ---------- Users ----------
@@ -7,8 +7,7 @@ class UserCreate(BaseModel):
     name: str
     password: str
     email: EmailStr
-    role: str = "developer"
-    is_active: bool = True
+
 
 class UserResponse(BaseModel):
     id: int
@@ -51,18 +50,18 @@ class ProjectOut(BaseModel):
 class TaskCreate(BaseModel):
     title: str
     description: Optional[str] = None
-    status: Optional[str] = "todo"
-    priority: Optional[str] = "low"
+    status: Literal["todo", "in_progress", "done"] = "todo"
+    priority: Literal["low", "medium", "high"] = "low"
     user_id: Optional[int] = None
     project_id: Optional[int] = None
-    due_date: Optional[date] = None
-    estimated_hours: Optional[int] = None
+    due_date: date
+    estimated_hours: int
 
 class TaskUpdate(BaseModel):
     title: Optional[str] = None
     description: Optional[str] = None
-    status: Optional[str] = None
-    priority: Optional[str] = None
+    status: Optional[Literal["todo", "in_progress", "done"]] = None
+    priority: Optional[Literal["low", "medium", "high"]] = None
     user_id: Optional[int] = None
     project_id: Optional[int] = None
     due_date: Optional[date] = None
@@ -80,5 +79,21 @@ class TaskOut(BaseModel):
     due_date: Optional[date] = None
     estimated_hours: Optional[int] = None
 
-    class Config:
-        from_attributes = True
+# ---------- Comments ----------
+class CommentCreate(BaseModel):
+        content: str
+        task_id: int
+
+class CommentUpdate(BaseModel):
+        content: str
+
+class CommentOut(BaseModel):
+        id: int
+        content: str
+        task_id: int
+        user_id: int
+        created_at: datetime
+
+class Config:
+    from_attributes = True
+
